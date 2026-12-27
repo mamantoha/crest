@@ -286,6 +286,22 @@ server = HTTP::Server.new([HTTP::BasicAuthHandler.new("username", "password")]) 
   end
 end
 
+def test_tls_context
+  OpenSSL::SSL::Context::Client.new.tap do |context|
+    context.ca_certificates = "#{__DIR__}/../fixtures/tls/localhost.crt"
+  end
+end
+
+tls_context = OpenSSL::SSL::Context::Server.new
+tls_context.certificate_chain = "#{__DIR__}/../fixtures/tls/localhost.crt"
+tls_context.private_key = "#{__DIR__}/../fixtures/tls/localhost.key"
+
+module ProxySpecOrigin
+  class_property! url : String
+end
+
+ProxySpecOrigin.url = "https://#{server.bind_tls(TEST_SERVER_HOST, 0, tls_context)}"
+
 address = server.bind_tcp TEST_SERVER_HOST, TEST_SERVER_PORT
 puts "Listening on http://#{address}"
 

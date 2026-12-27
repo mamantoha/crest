@@ -1,15 +1,24 @@
 require "spec"
 require "json"
 require "http_proxy"
-require "vcr"
 require "../src/crest"
 require "./support/constants"
 require "./support/server"
 
+class RecordingProxyHandler < HTTP::Proxy::Server::Handler
+  getter methods = [] of String
+
+  def call(context)
+    @methods << context.request.method
+    super
+  end
+end
+
 def with_proxy_server(host = PROXY_SERVER_HOST, port = 0, &)
   wants_close = Channel(Nil).new
   started = Channel(Socket::IPAddress | Exception).new(1)
-  server = HTTP::Proxy::Server.new
+  handler = RecordingProxyHandler.new
+  server = HTTP::Proxy::Server.new(handler)
 
   spawn do
     address =
@@ -32,5 +41,5 @@ def with_proxy_server(host = PROXY_SERVER_HOST, port = 0, &)
   address = started.receive
   raise address if address.is_a?(Exception)
 
-  yield host, address.port, wants_close
+  yield host, address.port, wants_close, handler.methods
 end

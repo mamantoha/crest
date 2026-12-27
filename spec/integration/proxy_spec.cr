@@ -4,25 +4,22 @@ describe Crest do
   describe "With proxy server" do
     it "should make request" do
       with_proxy_server do |host, port, wants_close|
-        load_cassette("httpbingo.org") do
-          response = Crest.get("https://httpbingo.org/get", p_addr: host, p_port: port, user_agent: "Crest")
-          (response.status_code).should eq(200)
-        end
+        response = Crest.get("#{ProxySpecOrigin.url}/get", p_addr: host, p_port: port, tls: test_tls_context)
+        (response.status_code).should eq(200)
       ensure
         wants_close.send(nil)
       end
     end
 
     it "should redirect with proxy" do
-      with_proxy_server do |host, port, wants_close|
-        load_cassette("httpbingo.org") do
-          response = Crest.get("https://httpbingo.org/redirect/1", p_addr: host, p_port: port, user_agent: "Crest")
-          (response.status_code).should eq(200)
-          (response.url).should eq("https://httpbingo.org/get")
-          (response.history.size).should eq(1)
-          (response.history.first.url).should eq("https://httpbingo.org/redirect/1")
-          (response.history.first.status_code).should eq(302)
-        end
+      with_proxy_server do |host, port, wants_close, methods|
+        response = Crest.get("#{ProxySpecOrigin.url}/redirect/1", p_addr: host, p_port: port, tls: test_tls_context)
+        (response.status_code).should eq(200)
+        (response.url).should eq("#{ProxySpecOrigin.url}/")
+        (response.history.size).should eq(1)
+        (response.history.first.url).should eq("#{ProxySpecOrigin.url}/redirect/1")
+        (response.history.first.status_code).should eq(302)
+        methods.should eq(["CONNECT", "CONNECT"])
       ensure
         wants_close.send(nil)
       end
@@ -32,13 +29,11 @@ describe Crest do
   describe Crest::Request do
     it "should make request" do
       with_proxy_server do |host, port, wants_close|
-        load_cassette("httpbingo.org") do
-          request = Crest::Request.new(:get, "https://httpbingo.org/get", p_addr: host, p_port: port, user_agent: "Crest")
-          response = request.execute
+        request = Crest::Request.new(:get, "#{ProxySpecOrigin.url}/get", p_addr: host, p_port: port, tls: test_tls_context)
+        response = request.execute
+        (response.status_code).should eq(200)
+        # (response.body.chomp).should eq("{}")
 
-          (response.status_code).should eq(200)
-          # (response.body.chomp).should eq("{}")
-        end
       ensure
         wants_close.send(nil)
       end
@@ -48,12 +43,9 @@ describe Crest do
   describe Crest::Resource do
     it "should make request" do
       with_proxy_server do |host, port, wants_close|
-        load_cassette("httpbingo.org") do
-          resource = Crest::Resource.new("https://httpbingo.org/get", p_addr: host, p_port: port, user_agent: "Crest")
-          response = resource.get
-
-          (response.status_code).should eq(200)
-        end
+        resource = Crest::Resource.new("#{ProxySpecOrigin.url}/get", p_addr: host, p_port: port, tls: test_tls_context)
+        response = resource.get
+        (response.status_code).should eq(200)
       ensure
         wants_close.send(nil)
       end
@@ -61,12 +53,9 @@ describe Crest do
 
     it "should make suburl request" do
       with_proxy_server do |host, port, wants_close|
-        load_cassette("httpbingo.org") do
-          resource = Crest::Resource.new("https://httpbingo.org/", p_addr: host, p_port: port, user_agent: "Crest")
-          response = resource["/get"].get
-
-          (response.status_code).should eq(200)
-        end
+        resource = Crest::Resource.new("#{ProxySpecOrigin.url}/", p_addr: host, p_port: port, tls: test_tls_context)
+        response = resource["/get"].get
+        (response.status_code).should eq(200)
       ensure
         wants_close.send(nil)
       end
