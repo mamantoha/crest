@@ -2,6 +2,8 @@
 
 ## [...]
 
+- Remove the VCR development dependency and test HTTPS proxy connections with a local server [#257](https://github.com/mamantoha/crest/pull/257).
+
 ## [1.9.0][] (2026-10-21)
 
 - Prevent credentials from leaking through Digest authentication request URLs.
