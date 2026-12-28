@@ -2,6 +2,8 @@
 
 ## [...]
 
+## [1.9.1][] (2026-12-28)
+
 - Remove the VCR development dependency and test HTTPS proxy connections with a local server [#257](https://github.com/mamantoha/crest/pull/257).
 
 ## [1.9.0][] (2026-10-21)
@@ -475,7 +477,9 @@
 
 - First release :tada:
 
-[...]: https://github.com/mamantoha/crest/compare/v1.8.1...HEAD
+[...]: https://github.com/mamantoha/crest/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/mamantoha/crest/compare/v1.9.0...v1.9.1
+[1.9.0]: https://github.com/mamantoha/crest/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/mamantoha/crest/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/mamantoha/crest/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/mamantoha/crest/compare/v1.6.2...v1.7.0
