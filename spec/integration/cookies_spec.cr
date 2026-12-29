@@ -71,6 +71,12 @@ describe Crest do
         (response.cookies).should eq({"k1" => "v1", "k2" => "v2"})
       end
 
+      it "percent-encodes cookie values from the server" do
+        response = Crest.get("#{TEST_SERVER_URL}/cookies/set", params: {"session" => "a%b"})
+
+        response.cookies.should eq({"session" => "a%25b"})
+      end
+
       it "should set cookies from server with redirect" do
         response = Crest::Request.execute(:get, "#{TEST_SERVER_URL}/cookies/set_redirect", params: {"k1" => "v1", "k2" => "v2"})
 

@@ -112,7 +112,7 @@ module Crest
     end
 
     private def cookies_to_h(cookies : HTTP::Cookies)
-      cookies.to_h.map { |e| [e[1].name.to_s, URI.encode_path(e[1].value)] }.to_h
+      cookies.to_h.transform_values { |cookie| URI.encode_path(cookie.value) }
     end
 
     private def body_truncated(size)
