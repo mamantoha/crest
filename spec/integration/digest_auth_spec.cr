@@ -34,6 +34,6 @@ describe "Digest authentication" do
     authorization.should start_with("Digest ")
     authorization.should contain(%(response="#{digest}"))
   ensure
-    server.try &.close
+    server.try(&.close)
   end
 end

@@ -101,14 +101,14 @@ module Crest
     end
 
     private def normalize_headers(headers : HTTP::Headers)
-      headers.map do |header|
+      headers.to_h do |header|
         key, value = header
 
         if value.is_a?(Array) && value.size == 1
           value = value.first
         end
         {key, value}
-      end.to_h
+      end
     end
 
     private def cookies_to_h(cookies : HTTP::Cookies)

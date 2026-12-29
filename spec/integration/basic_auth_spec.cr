@@ -31,7 +31,7 @@ describe Crest do
         request.headers.get("Authorization").should eq([authorization])
         JSON.parse(response.body)["headers"]["Authorization"].should eq(authorization)
       ensure
-        request.try &.close
+        request.try(&.close)
       end
 
       it "should be successful in the initializer block" do

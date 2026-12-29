@@ -243,7 +243,7 @@ module Crest
 
     private def process_result(http_client_res) : Crest::Response
       @redirect_cookie_jar.extract(http_client_res.headers, @url)
-      @cookie_jar.try &.extract(http_client_res.headers, @url)
+      @cookie_jar.try(&.extract(http_client_res.headers, @url))
       response = Response.new(http_client_res, self)
       logger.response(response) if logging
       response.return!
@@ -251,7 +251,7 @@ module Crest
 
     private def process_result(http_client_res, &block : Crest::Response ->)
       @redirect_cookie_jar.extract(http_client_res.headers, @url)
-      @cookie_jar.try &.extract(http_client_res.headers, @url)
+      @cookie_jar.try(&.extract(http_client_res.headers, @url))
       response = Response.new(http_client_res, self)
       logger.response(response) if logging
       response.return!(&block)
